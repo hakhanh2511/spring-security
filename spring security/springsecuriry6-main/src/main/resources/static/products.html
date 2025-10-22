@@ -1,0 +1,552 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quản lý Sản phẩm</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: #0a0a0f;
+            min-height: 100vh;
+            color: #fff;
+        }
+
+        .sidebar {
+            position: fixed;
+            left: 0;
+            top: 0;
+            width: 280px;
+            height: 100vh;
+            background: rgba(20, 20, 30, 0.8);
+            backdrop-filter: blur(10px);
+            border-right: 1px solid rgba(255, 255, 255, 0.1);
+            padding: 30px 20px;
+            z-index: 100;
+        }
+
+        .logo-section {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 40px;
+            padding-bottom: 30px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .logo-icon {
+            width: 48px;
+            height: 48px;
+            background: linear-gradient(135deg, #3b82f6 0%, #a855f7 100%);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+        }
+
+        .logo-text h2 {
+            font-size: 20px;
+            font-weight: 700;
+            color: #fff;
+        }
+
+        .logo-text p {
+            font-size: 12px;
+            color: rgba(255, 255, 255, 0.5);
+        }
+
+        .user-profile {
+            background: rgba(59, 130, 246, 0.1);
+            border: 1px solid rgba(59, 130, 246, 0.2);
+            border-radius: 16px;
+            padding: 20px;
+            margin-bottom: 30px;
+        }
+
+        .user-avatar {
+            width: 60px;
+            height: 60px;
+            background: linear-gradient(135deg, #3b82f6 0%, #a855f7 100%);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 28px;
+            margin-bottom: 12px;
+        }
+
+        .user-name {
+            font-size: 18px;
+            font-weight: 600;
+            margin-bottom: 4px;
+        }
+
+        .user-role {
+            font-size: 13px;
+            color: #3b82f6;
+            background: rgba(59, 130, 246, 0.2);
+            padding: 4px 12px;
+            border-radius: 12px;
+            display: inline-block;
+        }
+
+        .nav-menu {
+            list-style: none;
+        }
+
+        .nav-item {
+            margin-bottom: 8px;
+        }
+
+        .nav-link {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 14px 16px;
+            color: rgba(255, 255, 255, 0.7);
+            text-decoration: none;
+            border-radius: 12px;
+            transition: all 0.3s ease;
+            font-size: 15px;
+        }
+
+        .nav-link:hover {
+            background: rgba(59, 130, 246, 0.1);
+            color: #3b82f6;
+        }
+
+        .nav-link.active {
+            background: rgba(59, 130, 246, 0.2);
+            color: #3b82f6;
+        }
+
+        .nav-icon {
+            font-size: 20px;
+        }
+
+        .main-content {
+            margin-left: 280px;
+            padding: 30px;
+        }
+
+        .top-bar {
+            background: rgba(20, 20, 30, 0.6);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 20px;
+            padding: 20px 30px;
+            margin-bottom: 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .page-title h1 {
+            font-size: 28px;
+            margin-bottom: 4px;
+        }
+
+        .page-title p {
+            color: rgba(255, 255, 255, 0.6);
+            font-size: 14px;
+        }
+
+        .top-actions {
+            display: flex;
+            gap: 12px;
+        }
+
+        .btn {
+            padding: 12px 20px;
+            border: none;
+            border-radius: 12px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 14px;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn-back {
+            background: rgba(108, 117, 125, 0.2);
+            color: #fff;
+            border: 1px solid rgba(108, 117, 125, 0.3);
+        }
+
+        .btn-back:hover {
+            background: rgba(108, 117, 125, 0.3);
+            transform: translateY(-2px);
+        }
+
+        .btn-logout {
+            background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);
+            color: white;
+            box-shadow: 0 4px 15px rgba(239, 68, 68, 0.3);
+        }
+
+        .btn-logout:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(239, 68, 68, 0.4);
+        }
+
+        .products-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+            gap: 24px;
+        }
+
+        .product-card {
+            background: rgba(20, 20, 30, 0.6);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 20px;
+            overflow: hidden;
+            transition: all 0.3s ease;
+        }
+
+        .product-card:hover {
+            transform: translateY(-8px);
+            border-color: rgba(59, 130, 246, 0.3);
+            box-shadow: 0 12px 40px rgba(0, 0, 0, 0.4);
+        }
+
+        .product-image {
+            width: 100%;
+            height: 220px;
+            object-fit: cover;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+
+        .product-body {
+            padding: 24px;
+        }
+
+        .product-category {
+            display: inline-block;
+            background: rgba(59, 130, 246, 0.2);
+            color: #60a5fa;
+            padding: 6px 14px;
+            border-radius: 8px;
+            font-size: 12px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 12px;
+        }
+
+        .product-name {
+            font-size: 20px;
+            font-weight: 700;
+            margin-bottom: 12px;
+            color: #fff;
+        }
+
+        .product-description {
+            color: rgba(255, 255, 255, 0.6);
+            font-size: 14px;
+            line-height: 1.6;
+            margin-bottom: 16px;
+        }
+
+        .product-info {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding-top: 16px;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+            margin-bottom: 20px;
+        }
+
+        .product-price {
+            font-size: 24px;
+            font-weight: 700;
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .product-quantity {
+            font-size: 14px;
+            color: rgba(255, 255, 255, 0.6);
+        }
+
+        .product-quantity strong {
+            color: #22c55e;
+        }
+
+        .product-actions {
+            display: flex;
+            gap: 8px;
+        }
+
+        .product-actions .btn {
+            flex: 1;
+            justify-content: center;
+            font-size: 13px;
+            padding: 10px 16px;
+        }
+
+        .btn-success {
+            background: rgba(34, 197, 94, 0.2);
+            color: #4ade80;
+            border: 1px solid rgba(34, 197, 94, 0.3);
+        }
+
+        .btn-success:hover {
+            background: rgba(34, 197, 94, 0.3);
+            transform: translateY(-2px);
+        }
+
+        .btn-warning {
+            background: rgba(249, 115, 22, 0.2);
+            color: #fb923c;
+            border: 1px solid rgba(249, 115, 22, 0.3);
+        }
+
+        .btn-warning:hover {
+            background: rgba(249, 115, 22, 0.3);
+            transform: translateY(-2px);
+        }
+
+        .btn-danger {
+            background: rgba(239, 68, 68, 0.2);
+            color: #f87171;
+            border: 1px solid rgba(239, 68, 68, 0.3);
+        }
+
+        .btn-danger:hover {
+            background: rgba(239, 68, 68, 0.3);
+            transform: translateY(-2px);
+        }
+
+        .btn-disabled {
+            opacity: 0.4;
+            cursor: not-allowed;
+        }
+
+        .btn-disabled:hover {
+            transform: none;
+        }
+    </style>
+</head>
+<body>
+<div class="sidebar">
+    <div class="logo-section">
+        <div class="logo-icon">📦</div>
+        <div class="logo-text">
+            <h2>Products</h2>
+            <p>Management</p>
+        </div>
+    </div>
+
+    <div class="user-profile">
+        <div class="user-avatar">👤</div>
+        <div class="user-name" id="userName">Loading...</div>
+        <span class="user-role" id="userRole">USER</span>
+    </div>
+
+    <ul class="nav-menu">
+        <li class="nav-item">
+            <a href="/dashboard.html" class="nav-link">
+                <span class="nav-icon">🏠</span>
+                <span>Dashboard</span>
+            </a>
+        </li>
+        <li class="nav-item">
+            <a href="/products.html" class="nav-link active">
+                <span class="nav-icon">📦</span>
+                <span>Sản phẩm</span>
+            </a>
+        </li>
+        <li class="nav-item">
+            <a href="#" class="nav-link">
+                <span class="nav-icon">📊</span>
+                <span>Báo cáo</span>
+            </a>
+        </li>
+        <li class="nav-item">
+            <a href="#" class="nav-link">
+                <span class="nav-icon">⚙️</span>
+                <span>Cài đặt</span>
+            </a>
+        </li>
+    </ul>
+</div>
+
+<div class="main-content">
+    <div class="top-bar">
+        <div class="page-title">
+            <h1>📦 Quản lý Sản phẩm</h1>
+            <p>Quản lý và theo dõi tất cả sản phẩm</p>
+        </div>
+        <div class="top-actions">
+            <button class="btn btn-back" onclick="window.location.href='/dashboard.html'">
+                <span>◀</span> Dashboard
+            </button>
+            <button class="btn btn-logout" onclick="logout()">
+                <span>🚪</span> Đăng xuất
+            </button>
+        </div>
+    </div>
+
+    <div class="products-grid" id="productsGrid"></div>
+</div>
+
+<script>
+    const token = localStorage.getItem('jwt_token');
+    const username = localStorage.getItem('username');
+    const role = localStorage.getItem('role');
+
+    if (!token || !username) {
+        alert('Bạn chưa đăng nhập!');
+        window.location.href = '/';
+    }
+
+    document.getElementById('userName').textContent = username;
+    document.getElementById('userRole').textContent = role;
+
+    const sampleProducts = [
+        {
+            id: 1,
+            name: "MacBook Pro M3",
+            description: "Laptop cao cấp với chip M3, màn hình Retina 14 inch, hiệu năng vượt trội",
+            price: 45000000,
+            quantity: 15,
+            category: "Laptop",
+            imageUrl: "https://images.unsplash.com/photo-1517336714731-489689fd1ca8?w=600&h=400&fit=crop"
+        },
+        {
+            id: 2,
+            name: "iPhone 15 Pro Max",
+            description: "Smartphone flagship với chip A17 Pro, camera 48MP, titanium premium",
+            price: 35000000,
+            quantity: 24,
+            category: "Smartphone",
+            imageUrl: "https://images.unsplash.com/photo-1592286927505-4920e6b11d6c?w=600&h=400&fit=crop"
+        },
+        {
+            id: 3,
+            name: "Sony WH-1000XM5",
+            description: "Tai nghe chống ồn cao cấp, âm thanh Hi-Res, pin 30 giờ",
+            price: 8500000,
+            quantity: 42,
+            category: "Audio",
+            imageUrl: "https://images.unsplash.com/photo-1545127398-14699f92334b?w=600&h=400&fit=crop"
+        },
+        {
+            id: 4,
+            name: "iPad Pro 12.9",
+            description: "Máy tính bảng với chip M2, màn hình Liquid Retina XDR, hỗ trợ Apple Pencil",
+            price: 28000000,
+            quantity: 18,
+            category: "Tablet",
+            imageUrl: "https://images.unsplash.com/photo-1544244015-0df4b3ffc6b0?w=600&h=400&fit=crop"
+        },
+        {
+            id: 5,
+            name: "Samsung Galaxy Watch 6",
+            description: "Smartwatch cao cấp theo dõi sức khỏe toàn diện, pin 40 giờ",
+            price: 7500000,
+            quantity: 35,
+            category: "Wearable",
+            imageUrl: "https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=600&h=400&fit=crop"
+        },
+        {
+            id: 6,
+            name: "LG OLED C3 55 inch",
+            description: "Smart TV OLED 4K, công nghệ AI, gaming 120Hz, Dolby Vision",
+            price: 32000000,
+            quantity: 8,
+            category: "TV",
+            imageUrl: "https://images.unsplash.com/photo-1593359677879-a4bb92f829d1?w=600&h=400&fit=crop"
+        }
+    ];
+
+    function displayProducts() {
+        const grid = document.getElementById('productsGrid');
+
+        grid.innerHTML = sampleProducts.map(product => `
+                <div class="product-card">
+                    <img src="${product.imageUrl}" class="product-image" alt="${product.name}">
+                    <div class="product-body">
+                        <div class="product-category">${product.category}</div>
+                        <div class="product-name">${product.name}</div>
+                        <div class="product-description">${product.description}</div>
+                        <div class="product-info">
+                            <div class="product-price">${formatPrice(product.price)} ₫</div>
+                            <div class="product-quantity">Còn: <strong>${product.quantity}</strong></div>
+                        </div>
+                        ${getActionButtons(product.id)}
+                    </div>
+                </div>
+            `).join('');
+    }
+
+    function getActionButtons(productId) {
+        let buttons = '';
+
+        if (role === 'ADMIN') {
+            buttons = `
+                    <div class="product-actions">
+                        <button class="btn btn-success" onclick="showPermission('thêm')">➕ Thêm</button>
+                        <button class="btn btn-warning" onclick="showPermission('sửa')">✏️ Sửa</button>
+                        <button class="btn btn-danger" onclick="showPermission('xóa')">🗑️ Xóa</button>
+                    </div>
+                `;
+        } else if (role === 'STAFF') {
+            buttons = `
+                    <div class="product-actions">
+                        <button class="btn btn-success" onclick="showPermission('thêm')">➕ Thêm</button>
+                        <button class="btn btn-warning" onclick="showPermission('sửa')">✏️ Sửa</button>
+                        <button class="btn btn-danger btn-disabled" onclick="showNoPermission('xóa')">🗑️ Xóa</button>
+                    </div>
+                `;
+        } else {
+            buttons = `
+                    <div class="product-actions">
+                        <button class="btn btn-success btn-disabled" onclick="showNoPermission('thêm')">➕ Thêm</button>
+                        <button class="btn btn-warning btn-disabled" onclick="showNoPermission('sửa')">✏️ Sửa</button>
+                        <button class="btn btn-danger btn-disabled" onclick="showNoPermission('xóa')">🗑️ Xóa</button>
+                    </div>
+                `;
+        }
+
+        return buttons;
+    }
+
+    function showPermission(action) {
+        alert(`✅ Bạn có quyền ${action} sản phẩm!`);
+    }
+
+    function showNoPermission(action) {
+        alert(`❌ Bạn KHÔNG có quyền ${action} sản phẩm!`);
+    }
+
+    function formatPrice(price) {
+        return new Intl.NumberFormat('vi-VN').format(price);
+    }
+
+    function logout() {
+        if (confirm('Bạn có chắc muốn đăng xuất?')) {
+            localStorage.removeItem('jwt_token');
+            localStorage.removeItem('username');
+            localStorage.removeItem('role');
+            alert('Đã đăng xuất thành công!');
+            window.location.href = '/';
+        }
+    }
+
+    displayProducts();
+</script>
+</body>
+</html>
